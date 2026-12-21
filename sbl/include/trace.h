@@ -1,0 +1,286 @@
+#ifndef _TRACE_H_
+#define _TRACE_H_
+
+#include "cmn.h"
+#include "chip_reg.h"
+
+#define SYS_IRAM_INFO_BASE                  (SYS_IRAM_BASE + 0xF800) /* iram initializes the last 2K of the space */
+#define TRACE_MEM_BASE                      (SYS_IRAM_INFO_BASE + 0x10) /* size = (TRACE_MAX * 4) */
+
+#define SYS_IRAM_BOOT_LOG_BASE              (SYS_IRAM_BASE + 0xfc00) /* iram tail 1KB for boot log */
+#define BOOT_LOG_MAX_SIZE                   (0x400 - 4)
+
+typedef struct
+{
+   u32  log_size;
+   char log_buf[BOOT_LOG_MAX_SIZE];
+}BootLogManage;
+
+
+typedef enum {
+	EDA = 0,        /* 0x40F810 = 0x40F810 + (0 * 4) */
+	CAN,            /* 0x40F814 = 0x40F810 + (1 * 4) */
+	UART,           /* 0x40F818 */
+	SDCARD,         /* 0x40F81C */
+	USB,            /* 0x40F820 */
+	BOOT,           /* 0x40F824 */
+	NOR,            /* 0x40F828 */
+	NAND,           /* 0x40F82C */
+	EMMC,           /* 0x40F830 */
+	SECURE,         /* 0x40F834 */
+	HYPER,          /* 0x40F838 */
+	EMMC_ALT_BOOT,  /* 0x40F83C */
+	DOWNLOAD,       /* 0x40F840 */
+	SPI,	        /* 0x40F844 */
+	EMMC_DUAL_BOOT, /* 0x40F848 */
+	TRACE_MAX,
+}TRACE_TYPE;
+
+
+/* flag definition for each modules */
+typedef enum {
+	SEC_DBG_INIT_FAIL = (1 << 0),
+	SEC_DBG_EFUSE_INIT_FAIL = (1 << 1),
+	SEC_DBG_READ_UID_FAIL = (1 << 2),
+	SEC_DBG_READ_KEY_HASH_FAIL = (1 << 3),
+	SEC_DBG_HASH_KEY_FAIL = (1 << 4),
+	SEC_DBG_KEY_VERIFY_FAIL = (1 << 5),
+	SEC_DBG_KEY_VERIFY_PASS = (1 << 6),
+	SEC_DBG_HASH_IMG_FAIL = (1 << 7),
+	SEC_DBG_RSA_FAIL = (1 << 8),
+	SEC_DBG_RSA_PASS = (1 << 9),
+}SECURE_DEBUG_FLAG;
+
+typedef enum {
+	CAN_DBG_HANDSHAKE_OK = (1 << 0),
+	CAN_DBG_HANDSHAKE_FAIL = (1 << 1),
+	CAN_DBG_SEND_TIMEOUT = (1 << 2),
+	CAN_DBG_RECV_TIMEOUT = (1 << 3),
+}CAN_DEBUG_FLAG;
+
+typedef enum {
+	UART_DBG_HANDSHAKE_OK = (1 << 0),
+	UART_DBG_HANDSHAKE_FAIL = (1 << 1),
+	UART_DBG_INIT_DONE = (1 << 2),
+	UART_DBG_TX_EN = (1 << 3),
+}UART_DEBUG_FLAG;
+
+typedef enum {
+	NOR_DEF_FREQ_INIT = (1 << 0),
+	NOR_BOOST_FREQ_INIT = (1 << 1),
+	NOR_QUAD_EN = (1 << 2),
+	NOR_OCTAL_EN = (1 << 3),
+	NOR_RESET_FAIL = (1 << 8),
+	NOR_QUAD_EN_FAIL = (1 << 9),
+	NOR_READ_DATA_FAIL = (1 << 10),
+	NOR_OCTAL_EN_FAIL = (1 << 11),
+	NOR_READ_ID_FAIL = (1 << 12),
+}NOR_DEBUG_FLAG;
+
+typedef enum {
+	NAND_DEF_FREQ_INIT = (1 << 0),
+	NAND_BOOST_FREQ_INIT = (1 << 1),
+	NAND_QUAD_EN = (1 << 2),
+	NAND_OCTAL_EN = (1 << 3),
+	NAND_RESET_FAIL = (1 << 8),
+	NAND_QUAD_EN_FAIL = (1 << 9),
+	NAND_READ_DATA_FAIL = (1 << 10),
+	NAND_LEB_TO_PEB_FAIL = (1 << 11),
+	NAND_OCTAL_EN_FAIL = (1 << 12),
+}NAND_DEBUG_FLAG;
+
+typedef enum {
+	EMMC_START = (1 << 0),
+	EMMC_HOST_INIT = (1 << 1),
+	EMMC_HOST_INIT_FAIL = (1 << 2),
+	EMMC_HOST_INIT_SUCCESS = (1 << 3),
+	EMMC_SET_INIT_CLK = (1 << 4),
+	EMMC_SET_INIT_CLK_FAIL = (1 << 5),
+	EMMC_SET_INIT_CLK_SUCCESS = (1 << 6),
+	EMMC_CARD_INIT = (1 << 7),
+	EMMC_CARD_INIT_FAIL = (1 << 8),
+	EMMC_CARD_INIT_SUCCESS = (1 << 9),
+	EMMC_SET_BLOCKLEN = (1 << 10),
+	EMMC_SET_BLOCKLEN_FAIL = (1 << 11),
+	EMMC_SET_BLOCKLEN_SUCCESS = (1 << 12),
+	EMMC_SET_SWITCH_BUS_WIDTH = (1 << 13),
+	EMMC_SET_SWITCH_CLK = (1 << 14),
+	EMMC_SET_SWITCH_PART = (1 << 15),
+	EMMC_INIT_FINISH = (1 << 16),
+}EMMC_DEBUG_FLAG;
+
+typedef enum {
+	EMMC_ALT_BOOT_START = (1 << 0),
+	EMMC_ALT_BOOT_CARD_RESET = (1 << 1),
+	EMMC_ALT_BOOT_CONFIG_COMPLETE = (1 << 2),
+	EMMC_ALT_BOOT_AFTER_TRIGGER_BOOT = (1 << 3),
+	EMMC_ALT_BOOT_TIMEOUT_FAILED = (1 << 4),
+	EMMC_ALT_BOOT_FINISH = (1 << 5),
+}EMMC_ALT_BOOT_DEBUG_FLAG;
+
+typedef enum {
+	EMMC_DUAL_BOOT_START = (1 << 0),
+	EMMC_DUAL_ALT_BOOT_FAIL = (1 << 1),
+	EMMC_DUAL_ALT_BOOT_COMPLETE = (1 << 2),
+	EMMC_DUAL_CMD_BOOT_START = (1 << 3),
+	EMMC_DUAL_CMD_BOOT_READ_HEADER = (1 << 4),
+	EMMC_DUAL_CMD_BOOT_EMMC_INIT_FAIL = (1 << 5),
+	EMMC_DUAL_CMD_BOOT_GET_EMMC_PART_CONF = (1 << 6),
+	EMMC_DUAL_CMD_BOOT_GET_EMMC_PART_CONF_FAIL = (1 << 7),
+	EMMC_DUAL_CMD_BOOT_SET_BOOT1_PART = (1 << 8),
+	EMMC_DUAL_CMD_BOOT_SET_BOOT2_PART = (1 << 9),
+	EMMC_DUAL_CMD_BOOT_SET_BOOT_PART_FAIL = (1 << 10),
+	EMMC_DUAL_CMD_BOOT_INIT_FINISH = (1 << 11),
+	EMMC_DUAL_BOOT_READ_HEADER_FINISH = (1 << 12),
+	EMMC_DUAL_CMD_BOOT_READ_HEADER_FINISH = (1 << 13),
+}EMMC_DUAL_BOOT_DEBUG_FLAG;
+
+typedef enum {
+	SD_START_INIT = (1 << 0),
+	SD_HOST_INIT_SUCCESS = (1 << 1),
+	SD_HOST_INIT_FAIL = (1 << 2),
+	SD_SET_INIT_CLK_SUCCESS = (1 << 3),
+	SD_SET_INIT_CLK_FAIL = (1 << 4),
+	SD_SET_TRANS_CLK_SUCCESS = (1 << 5),
+	SD_SET_TRANS_CLK_FAIL = (1 << 6),
+	SD_DETECT_CARD_SUCCESS = (1 << 7),
+	SD_DETECT_CARD_FAIL = (1 << 8),
+	SD_CARD_INIT_SUCCESS = (1 << 9),
+	SD_CARD_INIT_FAIL = (1 << 10),
+	SD_INIT_FINISH = (1 << 11),
+	SD_INIT_FAIL = (1 << 12),
+	SD_MOUNT_FAT_SUCCESS = (1 << 13),
+	SD_MOUNT_FAT_FAIL = (1 << 14),
+}SD_DEBUG_FLAG;
+
+typedef enum {
+	USB_DBG_START_INIT = (1 << 0),
+	USB_DBG_EN_DEV_FAIL = (1 << 1),
+	USB_DBG_INIT_FAIL = (1 << 2),
+	USB_DBG_INIT_OK = (1 << 3),
+	USB_DBG_GET_DEV_DESC_OK = (1 << 4),
+	USB_DBG_SET_ADDR_OK = (1 << 5),
+	USB_DBG_GET_CONF_OK = (1 << 6),
+	USB_DBG_SET_CONF_OK = (1 << 7),
+	USB_DBG_GET_STRING_OK = (1 << 8),
+	USB_DBG_ENUMERATION_OK = (1 << 9),
+	USB_DBG_HANDSHAKE_OK = (1 << 10),
+	USB_DBG_HANDSHAKE_FAIL = (1 << 11),
+	USB_DBG_ENUMERATION_TIMEOUT = (1 << 12),
+	USB_DBG_SEND_TIMEOUT = (1 << 13),
+	USB_DBG_RECV_TIMEOUT = (1 << 14),
+	USB_DBG_INIT_STAGE1 = (1 << 15),
+	USB_DBG_INIT_STAGE2 = (1 << 16),
+	USB_DBG_INIT_STAGE3 = (1 << 17),
+	USB_DBG_INIT_STAGE4 = (1 << 18),
+	USB_DBG_INIT_STAGE5 = (1 << 19),
+}USB_DEBUG_FLAG;
+
+typedef enum {
+	BOOT_READ_HEADER = (1 << 0),
+	BOOT_CE_BYPASS = (1 << 1),
+	BOOT_CE_INIT = (1 << 2),
+	BOOT_READ_IMAGE_SUCCESS = (1 << 3),
+	BOOT_FLASH_CLK_BW_DEFAULT_INIT_FAIL = (1 << 4),
+	BOOT_FLASH_CLK_BW_PERROMANCE_SWITCH_FAIL = (1 << 5),
+	BOOT_FLASH_CLK_BW_DEFAULT_SWITCH_FAIL = (1 << 6),
+	BOOT_READ_IMG_HEADER_FAIL = (1 << 7),
+	BOOT_VERIFY_HEADER_FAIL = (1 << 8),
+	BOOT_CE_UNZIP_FAIL = (1 << 9),
+	BOOT_IMG_UNZIP_FAIL = (1 << 10),
+	BOOT_READ_CE_FW_FAIL = (1 << 11),
+	BOOT_VERIFY_CE_FW_FAIL = (1 << 12),
+	BOOT_READ_AUTOSAR_FAIL = (1 << 13),
+	BOOT_READ_IMAGE_FAIL = (1 << 14),
+	BOOT_VERIFY_IMAGE_FAIL = (1 << 15),
+	BOOT_SECURE_INIT_FAIL = (1 << 16),
+	BOOT_VERIFY_PUBKEY_FAIL = (1 << 17),
+	BOOT_CIPHER_SHA_FAIL = (1 << 18),
+	BOOT_AES_DECRYPTO_FAIL = (1 << 19),
+	BOOT_VERIFY_RSA_FAIL = (1 << 20),
+	BOOT_VDET_DONE = (1 << 21),
+	BOOT_AES_KEY_DECRYPTO_FAIL = (1 << 22),
+	BOOT_READ_AUTOSAR_HEADER_SUCCESS = (1 << 23),
+	BOOT_READ_AUTOSAR_IMG_SUCCESS = (1 << 24),
+	BOOT_AES_DEC_SUCCESS = (1 << 25),
+	BOOT_RSA_VERIFY_SUCCESS = (1 << 26),
+	BOOT_GZIP_DEC_SUCCESS = (1 << 27),
+	BOOT_READ_IMAGE_FINISH = (1 << 28),
+	BOOT_FAIL = (1 << 29),
+	BOOT_INIT_DONE = (1 << 30),
+	BOOT_READ_S_IMG_HEADER_FAIL = (1 << 31),
+}BOOT_DEBUG_FLAG;
+
+typedef enum {
+	DL_HANDSHAKE_OK = BIT(0),
+	DL_SEND_VER = BIT(1),
+	DL_CE_INIT_FAIL = BIT(2),
+	DL_CE_WAIT_INIT_FAIL = BIT(3),
+	DL_VERI_HEAD_FAIL = BIT(4),
+	DL_PUB_KEY_VERI_FAIL = BIT(5),
+	DL_SHA_FAIL = BIT(6),
+	DL_RSA_FAIL = BIT(7),
+	DL_SECURE_SUCC = BIT(8),
+	DL_OK = BIT(9),
+	DL_EIP_READ_END = BIT(10),
+	DL_WAIT_CE_INIT = BIT(11),
+}DOWNLOAD_DEBUG_FLAG;
+
+typedef enum {
+	EDA_SIM_END = BIT(0),
+	EDA_MAIN_VDET_DONE = BIT(1),
+	EDA_SAFETY_VDET_DONE = BIT(2),
+}EDA_SIM_FLAG;
+
+/* Need to pay attention to the order -> log_id_to_string */
+typedef enum {
+	LOG_UART_DOWNLOAD = 0,
+	LOG_USB_DOWNLOAD,
+	LOG_SPI_MST_CS0_BOOT,
+	LOG_SPI_MST_CS1_BOOT,
+	LOG_EMMC_UDA_BOOT,
+	LOG_EMMC_BOOT,
+	LOG_NAND_2K_BOOT,
+	LOG_NAND_2K_MP_BOOT,
+	LOG_NAND_4K_BOOT,
+	LOG_NAND_4K_MP_BOOT,
+	LOG_NOR_BOOT,
+	LOG_SD_BOOT,
+	LOG_HYPER_BOOT,
+	LOG_FLASH_INIT_FAIL,
+	LOG_FLASH_READ_SUCC,
+	LOG_FLASH_READ_FAIL,
+	LOG_FLASH_CHKSUM_FAIL,
+	LOG_SECURE_INIT_FAIL,
+	LOG_SECURE_PUBKEY_FAIL,
+	LOG_SECURE_SHA_FAIL,
+	LOG_SECURE_RSA_FAIL,
+	LOG_AES_DEC_FAIL,
+	LOG_LOAD_AUTOSAR_FAIL,
+	LOG_CAN_DOWNLOAD,
+	LOG_GZIPD_FAIL,
+	LOG_FLASH_AUTOSAR_CHKSUM_FAIL,
+	LOG_AUTOSAR_HEAD_FAIL,
+	LOG_S_FLASH_READ_FAIL,
+	LOG_EMMC_DUAL_BOOT,
+	LOG_PRINT_MAX,
+}LOG_PRINT_ID;
+
+
+//void trace_init();
+void trace(TRACE_TYPE type, int flag);
+//void trace_print_dl(void);
+//void trace_print_all(void);
+
+int is_allowed_boot_print_uart(void);
+void boot_log_buf_init(void);
+void boot_log_buf_put(char data);
+
+void log_buf_write_str(const char * string);
+void log_print_to_buf(LOG_PRINT_ID id);
+
+void log_buf_write(const char * buf, int len);
+void log_buf_write_u32hex(u32 val);
+void trace_print_flash_type_and_slot(char flash_type);
+
+#endif
