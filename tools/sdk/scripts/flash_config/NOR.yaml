@@ -1,0 +1,66 @@
+config:
+  flash_type: nor
+  mmc_buswidth: 8
+  sd_buswidth: 4
+  nor_buswidth: 4
+  nand_buswidth: 4
+  mmc_busclk: 50
+  nor_busclk: 50
+  nand_busclk: 50
+  cpu_clk_config: 1
+  img_check_enable: 1
+  fw_check_enable: 1
+  img_gzip_en: 1
+  sbl_opt_en: 1
+
+flash:
+  dqs: 0
+  cmd_convert: 0
+  data_convert: 0
+  rx_sample_delay: [0, 0]
+  rx_sample_edge: [0, 0]
+  tx_ddr_drive_edge: [0, 0]
+  volatile_write: 0
+  dynamic_qe: 1
+
+pre_cmd:
+  - cmd:
+      dir: 0
+      protocol: 1S-1S-1S
+      op_length: 1-0-0-0
+      data: 0x50-0x0-0x0
+  - cmd:
+      dir: 1
+      protocol: 1S-1S-1S
+      op_length: 1-0-0-1
+      data: 0x35-0x0-0x0
+      wait_status:
+        mask: 0x2
+        val: 0x2
+      skip_next: 1
+  - cmd:
+      dir: 0
+      use_pre_data: 1
+      mask: 0xFD
+      protocol: 1S-1S-1S
+      op_length: 1-0-0-1
+      data: 0x31-0x0-0x2
+  - cmd:
+      dir: 1
+      protocol: 1S-1S-1S
+      op_length: 1-0-0-1
+      data: 0x05-0x0-0x0
+      wait_status:
+        mask: 0x1
+        val: 0x0
+
+sbl_opt_param:
+  bus_clk: 100
+  pll_sel: 3
+  dqs_en: 0
+  dqs_inverted: 0
+  cmd_convert: 0
+  data_convert: 0
+  rx_sample_delay: 3
+  rx_sample_edge: 0
+  rxds_sample_delay: 0
