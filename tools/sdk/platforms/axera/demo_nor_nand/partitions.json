@@ -1,0 +1,125 @@
+[
+	{
+		"partitions": [
+			{
+				"_comment": "dummy partition, used for showing main domain bootmode",
+				"name": "nand",
+				"size": "0"
+			},
+			{
+				"name": "sbl_a",
+				"size": "128"
+			},
+			{
+				"name": "sbl_b",
+				"size": "128"
+			},
+			{
+				"name": "hsm_a",
+				"size": "128"
+			},
+			{
+				"name": "hsm_b",
+				"size": "128"
+			},
+			{
+				"name": "metadata",
+				"size": "128",
+				"flags": "no-image"
+			},
+			{
+				"name": "metadata_bak",
+				"size": "128",
+				"flags": "no-image"
+			},
+			{
+				"name": "spl_a",
+				"size": "512"
+			},
+			{
+				"name": "spl_b",
+				"size": "512"
+			},
+			{
+				"name": "rtos_a",
+				"size": "2048"
+			},
+			{
+				"name": "rtos_b",
+				"size": "2048"
+			},
+			{
+				"name": "appdata",
+				"size": "512",
+				"flags": "no-image"
+			},
+			{
+				"name": "misc",
+				"size": "768",
+				"flags": "no-image"
+			},
+			{
+				"name": "misc_bak",
+				"size": "768",
+				"flags": "no-image"
+			},
+			{
+				"name": "ubootenv",
+				"size": "256",
+				"flags": "no-image"
+			},
+			{
+				"name": "ubootenv_bak",
+				"size": "256",
+				"flags": "no-image"
+			},
+			{
+				"name": "uboot_a",
+				"size": "1536"
+			},
+			{
+				"name": "uboot_b",
+				"size": "1536"
+			},
+			{
+				"name": "atf_a",
+				"size": "768"
+			},
+			{
+				"name": "atf_b",
+				"size": "768"
+			},
+			{
+				"name": "optee_a",
+				"size": "1280"
+			},
+			{
+				"name": "optee_b",
+				"size": "1280"
+			},
+			{
+				"name": "kernel_a",
+				"size": "10240"
+			},
+			{
+				"name": "kernel_b",
+				"size": "10240"
+			},
+			{
+				"name": "rootfs_a",
+				"size": "153600"
+			},
+			{
+				"name": "rootfs_b",
+				"size": "153600"
+			},
+			{
+				"name": "userdata",
+				"size": "102400"
+			}
+		]
+	},
+	{
+		"unit": "1K"
+	}
+]
