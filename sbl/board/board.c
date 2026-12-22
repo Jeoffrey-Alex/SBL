@@ -302,9 +302,6 @@ int transfer_abort_info_Rcore(void)
 {
 	int ret = 0;
 
-	/* reset test */
-	printf("\nSBL reset\n");
-
 	ret = fill_boot_params_Rcore(BOOT_PARAMS_RCORE_SAFETY_ABORT_ALARM, g_boot_params->safety_abort_alarm);
 	if(ret) {
 		printf("failed to fill safety abort alarm to rcore boot params rcore\n");
